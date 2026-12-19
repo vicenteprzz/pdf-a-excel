@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF → Excel / CSV · Vicente Pérez</title>
+<style>
+:root { --tinta:#1d2b33; --suave:#5b6b73; --linea:#dfe5e8; --fondo:#f7f8f6; --acento:#2f6f5e; }
+* { box-sizing:border-box; }
+body { margin:0; font:16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; color:var(--tinta); background:var(--fondo); }
+.wrap { max-width:1080px; margin:0 auto; padding:0 24px; }
+header { padding:56px 0 32px; border-bottom:1px solid var(--linea); }
+.lang { float:right; display:flex; gap:4px; }
+.lang button { border:1px solid var(--linea); background:#fff; padding:4px 10px; border-radius:6px; cursor:pointer; font:inherit; font-size:13px; }
+.lang button.on { background:var(--tinta); color:#fff; border-color:var(--tinta); }
+h1 { font-size:clamp(28px,4vw,42px); line-height:1.15; margin:0 0 12px; letter-spacing:-.01em; }
+.lead { font-size:18px; color:var(--suave); max-width:680px; margin:0; }
+.pasos { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin:28px 0 0; padding:0; list-style:none; }
+.pasos li { background:#fff; border:1px solid var(--linea); border-radius:10px; padding:14px 16px; font-size:14.5px; }
+.pasos b { display:block; color:var(--acento); }
+.caso { padding:48px 0; border-bottom:1px solid var(--linea); }
+h2 { font-size:24px; margin:0 0 6px; }
+.sub { color:var(--suave); margin:0 0 20px; }
+.antes-despues { display:grid; grid-template-columns:minmax(240px,1fr) 2fr; gap:24px; align-items:start; }
+figure { margin:0; min-width:0; }
+figcaption { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--suave); margin-bottom:8px; font-weight:600; }
+.imgs { display:flex; gap:8px; }
+.imgs img { flex:1 1 0; width:100%; min-width:0; border:1px solid var(--linea); border-radius:6px; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.05); }
+.imgs img:only-child { max-width:340px; }
+.tabla { overflow-x:auto; background:#fff; border:1px solid var(--linea); border-radius:8px; }
+table { border-collapse:collapse; width:100%; font-size:13px; }
+th { text-align:left; background:#2f4858; color:#fff; padding:7px 10px; white-space:nowrap; font-weight:600; }
+td { padding:6px 10px; border-top:1px solid var(--linea); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.datos { display:flex; flex-wrap:wrap; gap:12px; margin:16px 0 8px; }
+.dato { background:#fff; border:1px solid var(--linea); border-radius:8px; padding:8px 14px; }
+.dato b { display:block; font-size:20px; color:var(--acento); }
+.dato small { font-size:12.5px; color:var(--suave); }
+.ctrl { font-size:14px; color:var(--suave); }
+.btn { display:inline-block; padding:7px 14px; border-radius:7px; background:var(--tinta); color:#fff; text-decoration:none; font-size:14px; margin-right:6px; }
+.btn:hover { background:var(--acento); }
+footer { padding:40px 0 64px; color:var(--suave); font-size:14px; }
+.nota { background:#fff; border-left:3px solid var(--acento); padding:12px 16px; border-radius:0 8px 8px 0; margin-top:24px; font-size:14px; }
+body [lang="en"] { display:none; }
+body.en [lang="en"] { display:inline; }
+body.en [lang="es"] { display:none; }
+@media (max-width:760px) { .antes-despues { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="lang"><button id="b-es" class="on" onclick="setLang('es')">ES</button><button id="b-en" onclick="setLang('en')">EN</button></div>
+  <h1><span lang="es">De PDF a Excel, CSV o Shopify. Revisado fila a fila.</span><span lang="en">PDF to Excel, CSV or Shopify. Checked row by row.</span></h1>
+  <p class="lead"><span lang="es">Soy Vicente Pérez, estudiante de Ingeniería en Inteligencia Artificial. Paso tarifas, catálogos y facturas en PDF a datos limpios con scripts propios, y cada entrega incluye comprobaciones automáticas para que no tengas que revisar a mano.</span><span lang="en">I'm Vicente Pérez, an AI engineering student. I turn PDF price lists, catalogues and invoices into clean data with my own scripts, and every delivery includes automatic checks so you don't have to proofread by hand.</span></p>
+  <ul class="pasos">
+    <li><b><span lang="es">1. Muestra gratis</span><span lang="en">1. Free sample</span></b><span lang="es">Me mandas el PDF y te devuelvo 1–2 páginas convertidas antes de que pagues nada.</span><span lang="en">Send the PDF and get 1–2 pages converted before you pay anything.</span></li>
+    <li><b><span lang="es">2. Tu formato</span><span lang="en">2. Your format</span></b><span lang="es">Las columnas que necesites: tu plantilla de Excel, Shopify, WooCommerce o tu ERP.</span><span lang="en">The columns you need: your Excel template, Shopify, WooCommerce or your ERP.</span></li>
+    <li><b><span lang="es">3. Control incluido</span><span lang="en">3. QA included</span></b><span lang="es">Recuento por página, duplicados, totales que cuadran y página de origen de cada fila.</span><span lang="en">Per-page counts, duplicates, reconciled totals and source page for every row.</span></li>
+  </ul>
+  <p class="nota"><span lang="es">Los tres ejemplos usan documentos de muestra con empresas y datos inventados. Nunca enseño ni reutilizo datos de clientes.</span><span lang="en">All three examples use sample documents with fictitious companies and data. Client data is never shown or reused.</span></p>
+</div></header>
+<main class="wrap">
+
+<section class="caso" id="tarifa">
+  <h2><span lang="es">Tarifa de proveedor en PDF → Excel limpio</span><span lang="en">Supplier price list PDF → clean Excel</span></h2>
+  <p class="sub"><span lang="es">5 páginas, 220 artículos, categorías como títulos de sección y números en formato español (1.234,56).</span><span lang="en">5 pages, 220 items, categories as section headings and European number format (1.234,56).</span></p>
+  <div class="antes-despues">
+    <figure class="antes"><figcaption><span lang="es">Antes: PDF</span><span lang="en">Before: PDF</span></figcaption><div class="imgs"><img src="img/tarifa-1.png" alt="PDF original"></div></figure>
+    <figure class="despues"><figcaption><span lang="es">Después: Excel (primeras filas)</span><span lang="en">After: spreadsheet (first rows)</span></figcaption><div class="tabla"><table><thead><tr><th>Categoría</th><th>Referencia</th><th>Descripción</th><th>Unidad</th><th>PVP (€)</th><th>Precio profesional (€)</th><th>Página PDF</th></tr></thead><tbody><tr><td>TORNILLERÍA</td><td>FL-00001</td><td>Perno de anclaje 3x16</td><td>CAJA 200</td><td>3,23</td><td>2,00</td><td>1</td></tr><tr><td>TORNILLERÍA</td><td>FL-00002</td><td>Perno de anclaje 4x30</td><td>CAJA 200</td><td>72,26</td><td>44,80</td><td>1</td></tr><tr><td>TORNILLERÍA</td><td>FL-00003</td><td>Tornillo autotaladrante 5x50</td><td>CAJA 100</td><td>52,56</td><td>32,59</td><td>1</td></tr><tr><td>TORNILLERÍA</td><td>FL-00004</td><td>Tirafondo hexagonal 5x50</td><td>CAJA 200</td><td>12,79</td><td>7,93</td><td>1</td></tr><tr><td>TORNILLERÍA</td><td>FL-00005</td><td>Perno de anclaje 8x80</td><td>CAJA 200</td><td>41,75</td><td>25,89</td><td>1</td></tr><tr><td>TORNILLERÍA</td><td>FL-00006</td><td>Tirafondo hexagonal 4x30</td><td>CAJA 200</td><td>72,12</td><td>44,71</td><td>1</td></tr><tr><td>TORNILLERÍA</td><td>FL-00007</td><td>Tornillo autotaladrante 6x60</td><td>CAJA 200</td><td>67,80</td><td>42,04</td><td>1</td></tr><tr><td>TORNILLERÍA</td><td>FL-00008</td><td>Tornillo rosca madera 4x30</td><td>CAJA 100</td><td>154,98</td><td>96,09</td><td>1</td></tr></tbody></table></div>
+      <div class="datos"><div class="dato"><b>220</b><small><span lang="es">artículos</span><span lang="en">items</span></small></div><div class="dato"><b>0</b><small><span lang="es">duplicados</span><span lang="en">duplicates</span></small></div><div class="dato"><b>100 %</b><small><span lang="es">filas con página de origen</span><span lang="en">rows traced to source page</span></small></div></div>
+      <p class="ctrl"><span lang="es">Incluye una hoja de control: filas leídas por página y comprobaciones (referencias duplicadas, precio profesional mayor que el PVP).</span><span lang="en">Includes a QA sheet: rows read per page and checks (duplicate SKUs, trade price above retail).</span></p>
+      <p><a class="btn" href="descargas/tarifa_ferreteria_levante_2027.xlsx" download>Excel ↓</a></p>
+    </figure>
+  </div>
+</section>
+<section class="caso" id="shopify">
+  <h2><span lang="es">Catálogo de mobiliario → CSV de importación de Shopify</span><span lang="en">Furniture catalogue → Shopify import CSV</span></h2>
+  <p class="sub"><span lang="es">Cada modelo tiene un precio por categoría de tapizado. Lo convierto en productos con variantes, listos para importar.</span><span lang="en">Each model has a price per upholstery grade. Converted into products with variants, ready to import.</span></p>
+  <div class="antes-despues">
+    <figure class="antes"><figcaption><span lang="es">Antes: PDF</span><span lang="en">Before: PDF</span></figcaption><div class="imgs"><img src="img/mobiliario-1.png" alt="PDF original"></div></figure>
+    <figure class="despues"><figcaption><span lang="es">Después: Excel (primeras filas)</span><span lang="en">After: spreadsheet (first rows)</span></figcaption><div class="tabla"><table><thead><tr><th>Modelo</th><th>Referencia</th><th>Elemento</th><th>Medidas (cm)</th><th>Tapizado</th><th>SKU</th><th>PVP sin IVA (€)</th></tr></thead><tbody><tr><td>ALBA</td><td>NV011</td><td>Sofá 2 plazas</td><td>180x92x82</td><td>Categoría A</td><td>NV011-A</td><td>1.131,00</td></tr><tr><td>ALBA</td><td>NV011</td><td>Sofá 2 plazas</td><td>180x92x82</td><td>Categoría B</td><td>NV011-B</td><td>1.267,00</td></tr><tr><td>ALBA</td><td>NV011</td><td>Sofá 2 plazas</td><td>180x92x82</td><td>Categoría C</td><td>NV011-C</td><td>1.402,00</td></tr><tr><td>ALBA</td><td>NV011</td><td>Sofá 2 plazas</td><td>180x92x82</td><td>Categoría D</td><td>NV011-D</td><td>1.538,00</td></tr><tr><td>ALBA</td><td>NV011</td><td>Sofá 2 plazas</td><td>180x92x82</td><td>Piel</td><td>NV011-P</td><td>1.674,00</td></tr><tr><td>ALBA</td><td>NV012</td><td>Sofá 3 plazas</td><td>220x92x85</td><td>Categoría A</td><td>NV012-A</td><td>1.470,00</td></tr><tr><td>ALBA</td><td>NV012</td><td>Sofá 3 plazas</td><td>220x92x85</td><td>Categoría B</td><td>NV012-B</td><td>1.647,00</td></tr></tbody></table></div>
+      <div class="datos"><div class="dato"><b>240</b><small><span lang="es">precios</span><span lang="en">prices</span></small></div><div class="dato"><b>48</b><small><span lang="es">productos con 5 variantes</span><span lang="en">products × 5 variants</span></small></div><div class="dato"><b>1</b><small><span lang="es">CSV listo para Shopify</span><span lang="en">Shopify-ready CSV</span></small></div></div>
+      <p class="ctrl"><span lang="es">Mismo enfoque para WooCommerce, PrestaShop o cualquier plantilla de importación que uses.</span><span lang="en">Same approach works for WooCommerce, PrestaShop or any import template you use.</span></p>
+      <p><a class="btn" href="descargas/catalogo_mobiliario_nordvik_2027.xlsx" download>Excel ↓</a> <a class="btn" href="descargas/nordvik_shopify_import.csv" download>CSV Shopify ↓</a></p>
+    </figure>
+  </div>
+</section>
+<section class="caso" id="facturas">
+  <h2><span lang="es">8 facturas de 4 proveedores distintos → un Excel</span><span lang="en">8 invoices from 4 different suppliers → one spreadsheet</span></h2>
+  <p class="sub"><span lang="es">Cada proveedor pone la fecha, el número y los totales en un sitio y con un formato diferente.</span><span lang="en">Each supplier places date, number and totals differently, in different formats.</span></p>
+  <div class="antes-despues">
+    <figure class="antes"><figcaption><span lang="es">Antes: PDF</span><span lang="en">Before: PDF</span></figcaption><div class="imgs"><img src="img/factura01-1.png" alt="PDF original"><img src="img/factura02-1.png" alt="PDF original 2"></div></figure>
+    <figure class="despues"><figcaption><span lang="es">Después: Excel (primeras filas)</span><span lang="en">After: spreadsheet (first rows)</span></figcaption><div class="tabla"><table><thead><tr><th>Proveedor</th><th>Nº factura</th><th>Fecha</th><th>Base (€)</th><th>Tipo IVA %</th><th>Cuota IVA (€)</th><th>Total (€)</th><th>Cuadra</th></tr></thead><tbody><tr><td>Informática Prueba Benidorm S.L.</td><td>FV-2026/493</td><td>2026-11-01</td><td>2.611,02</td><td>21</td><td>548,31</td><td>3.159,33</td><td>OK</td></tr><tr><td>Informática Prueba Benidorm S.L.</td><td>FV-2026/642</td><td>2026-11-02</td><td>2.308,09</td><td>21</td><td>484,70</td><td>2.792,79</td><td>OK</td></tr><tr><td>Suministros Alcoy Demo S.L.</td><td>FV-2026/100</td><td>2026-11-07</td><td>4.446,42</td><td>21</td><td>933,75</td><td>5.380,17</td><td>OK</td></tr><tr><td>Papelería Costa Blanca Demo S.L.</td><td>FV-2026/515</td><td>2026-11-13</td><td>2.416,53</td><td>10</td><td>241,65</td><td>2.658,18</td><td>OK</td></tr><tr><td>Papelería Costa Blanca Demo S.L.</td><td>FV-2026/679</td><td>2026-11-15</td><td>1.087,64</td><td>21</td><td>228,40</td><td>1.316,04</td><td>OK</td></tr><tr><td>Transportes Ejemplo Elche S.A.</td><td>T-2026/869</td><td>2026-11-17</td><td>1.855,08</td><td>21</td><td>389,57</td><td>2.244,65</td><td>OK</td></tr><tr><td>Transportes Ejemplo Elche S.A.</td><td>T-2026/804</td><td>2026-11-20</td><td>5.606,00</td><td>21</td><td>1.177,26</td><td>6.783,26</td><td>OK</td></tr><tr><td>Suministros Alcoy Demo S.L.</td><td>FV-2026/240</td><td>2026-11-27</td><td>4.633,62</td><td>21</td><td>973,06</td><td>5.606,68</td><td>OK</td></tr></tbody></table></div>
+      <div class="datos"><div class="dato"><b>8/8</b><small><span lang="es">facturas leídas</span><span lang="en">invoices read</span></small></div><div class="dato"><b>8/8</b><small><span lang="es">cuadran base + IVA = total</span><span lang="en">totals reconciled</span></small></div><div class="dato"><b>ISO</b><small><span lang="es">fechas normalizadas</span><span lang="en">normalised dates</span></small></div></div>
+      <p class="ctrl"><span lang="es">Cada factura se comprueba sola: si base + IVA no da el total, la marco como REVISAR en vez de inventarme un número.</span><span lang="en">Every invoice is self-checked: if subtotal + VAT does not match the total, it is flagged for review instead of guessed.</span></p>
+      <p><a class="btn" href="descargas/facturas_noviembre_2026.xlsx" download>Excel ↓</a></p>
+    </figure>
+  </div>
+</section>
+</main>
+<footer><div class="wrap">
+  <span lang="es">¿Tienes un PDF parecido? Escríbeme por la plataforma donde me has encontrado y te mando la muestra.</span><span lang="en">Got a similar PDF? Message me on the platform where you found me and I'll send you the sample.</span>
+</div></footer>
+<script>
+function setLang(l) {
+  document.body.classList.toggle('en', l === 'en');
+  document.documentElement.lang = l;
+  document.getElementById('b-es').classList.toggle('on', l === 'es');
+  document.getElementById('b-en').classList.toggle('on', l === 'en');
+  history.replaceState(null, '', l === 'en' ? '#en' : '#');
+}
+if (location.hash === '#en') setLang('en');
+</script>
+</body>
+</html>
